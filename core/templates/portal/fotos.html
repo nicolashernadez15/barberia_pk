@@ -1,0 +1,26 @@
+{% extends 'portal/base.html' %}
+{% block title %}Mis cortes{% endblock %}
+{% block content %}
+<h3 class="mb-3">Mis cortes</h3>
+{% if fotos %}
+<div class="row g-3">
+{% for f in fotos %}
+    <div class="col-6 col-md-4 col-lg-3"><div class="card foto-card">
+        <img src="{% url 'foto_archivo' f.pk %}" alt="Corte" loading="lazy" data-bs-toggle="modal" data-bs-target="#visor"
+             data-src="{% url 'foto_archivo' f.pk %}" data-pie="{{ f.fecha|date:'d-m-Y' }}{% if f.descripcion %} · {{ f.descripcion }}{% endif %}">
+        <div class="p-2 small"><strong>{{ f.fecha|date:"d-m-Y" }}</strong>{% if f.barbero %} · {{ f.barbero.nombre }}{% endif %}
+            {% if f.descripcion %}<div class="text-muted">{{ f.descripcion }}</div>{% endif %}</div>
+    </div></div>
+{% endfor %}
+</div>
+{% else %}<div class="card section-card"><div class="card-body text-center py-5 text-muted"><i class="bi bi-camera" style="font-size:42px"></i>
+    <p class="mt-2 mb-0">Todavía no hay fotos de tus cortes.</p></div></div>{% endif %}
+<div class="modal fade" id="visor" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+    <div class="modal-body p-2 text-center"><img id="visor-img" src="" class="img-fluid rounded" alt=""><p id="visor-pie" class="mt-2 mb-0 text-muted"></p></div></div></div></div>
+<script>
+document.getElementById('visor').addEventListener('show.bs.modal', (e) => {
+  document.getElementById('visor-img').src = e.relatedTarget.dataset.src;
+  document.getElementById('visor-pie').textContent = e.relatedTarget.dataset.pie;
+});
+</script>
+{% endblock %}

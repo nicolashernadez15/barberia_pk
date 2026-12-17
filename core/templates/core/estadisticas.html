@@ -1,0 +1,268 @@
+{% extends 'core/base.html' %}
+{% block title %}Estadísticas{% endblock %}
+{% block content %}
+<div class="topbar">
+    <div><h2>Estadísticas</h2>
+    <p class="text-muted mb-0">{% if modo == 'agendadas' %}Contando reservas <strong>Pendientes, Confirmadas y Atendidas</strong> (incluye lo agendado a futuro).{% else %}Un “corte” es una reserva en estado <strong>Atendida</strong>.{% endif %}</p></div>
+</div>
+
+<form method="get" class="row g-2 mb-4 align-items-end">
+    <div class="col-auto"><label class="form-label">Mes</label>
+        <input type="month" name="mes" value="{{ mes_valor }}" class="form-control"></div>
+    <div class="col-auto"><label class="form-label">Barbero</label>
+        <select name="barbero" class="form-select">
+            <option value="">Todos</option>
+            {% for b in barberos %}<option value="{{ b.pk }}" {% if b.pk|stringformat:"s" == barbero_sel %}selected{% endif %}>{{ b }}</option>{% endfor %}
+        </select></div>
+    <div class="col-auto"><label class="form-label">Contar</label>
+        <select name="modo" class="form-select">
+            <option value="atendidas" {% if modo == 'atendidas' %}selected{% endif %}>Solo atendidas (realizados)</option>
+            <option value="agendadas" {% if modo == 'agendadas' %}selected{% endif %}>Agendadas (incluye pendientes)</option>
+        </select></div>
+    <div class="col-auto"><button class="btn btn-dark">Aplicar</button>
+        <a href="{% url 'estadisticas' %}" class="btn btn-outline-secondary">Mes actual</a></div>
+</form>
+
+{% if sin_datos %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> No hay datos para graficar en {{ anio }}.
+    {% if modo == 'atendidas' %}Los gráficos solo cuentan reservas en estado <strong>Atendida</strong>: cambia el estado de tus reservas
+    desde <a href="{% url 'reserva_lista' %}">Reservas</a> (botón <i class="bi bi-arrow-repeat"></i>), o prueba la opción <strong>Agendadas</strong> en “Contar”.{% else %}Aún no hay reservas agendadas en ese año.{% endif %}
+</div>
+{% endif %}
+<h5 class="mb-3">Resumen de {{ nombre_mes }}</h5>
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="card card-stat">
+        <p class="text-muted mb-1">Cortes realizados</p><h2>{{ cortes }}</h2>
+        {% if var_cortes is not None %}<small class="{% if var_cortes >= 0 %}text-success{% else %}text-danger{% endif %}">
+            <i class="bi bi-arrow-{% if var_cortes >= 0 %}up{% else %}down{% endif %}-short"></i>{{ var_cortes }}% vs mes anterior</small>
+        {% else %}<small class="text-muted">Sin mes anterior para comparar</small>{% endif %}
+    </div></div>
+    <div class="col-md-3"><div class="card card-stat">
+        <p class="text-muted mb-1">Ganancias del mes</p><h2>${{ ingresos|floatformat:"0g" }}</h2>
+        {% if var_ingresos is not None %}<small class="{% if var_ingresos >= 0 %}text-success{% else %}text-danger{% endif %}">
+            <i class="bi bi-arrow-{% if var_ingresos >= 0 %}up{% else %}down{% endif %}-short"></i>{{ var_ingresos }}% vs mes anterior</small>
+        {% else %}<small class="text-muted">Sin mes anterior para comparar</small>{% endif %}
+    </div></div>
+    <div class="col-md-3"><div class="card card-stat">
+        <p class="text-muted mb-1">Ticket promedio</p><h2>${{ ticket|floatformat:"0g" }}</h2>
+        <small class="text-muted">{{ promedio_dia }} cortes por día en promedio</small>
+    </div></div>
+    <div class="col-md-3"><div class="card card-stat">
+        <p class="text-muted mb-1">Mejor día del mes</p>
+        <h2>{% if mejor_dia %}{{ mejor_dia.0 }}{% else %}—{% endif %}</h2>
+        <small class="text-muted">{% if mejor_dia %}{{ mejor_dia.1 }} cortes{% else %}Sin datos{% endif %}</small>
+    </div></div>
+</div>
+
+<h5 class="mb-1">Finanzas de {{ nombre_mes }}</h5>
+<p class="text-muted small">Los gastos no se asignan por barbero: esta sección siempre usa el total del negocio.
+    Solo los gastos de ámbito <strong>Negocio</strong> descuentan de la utilidad.</p>
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="card card-stat">
+        <p class="text-muted mb-1">Ingresos</p><h2>${{ ingresos_negocio|floatformat:"0g" }}</h2>
+        <small class="text-muted">Año: ${{ ingresos_anio_neg|floatformat:"0g" }}</small></div></div>
+    <div class="col-md-3"><div class="card card-stat">
+        <p class="text-muted mb-1">Gastos del negocio</p><h2 class="text-danger">${{ gastos_neg|floatformat:"0g" }}</h2>
+        {% if var_gastos is not None %}<small class="{% if var_gastos <= 0 %}text-success{% else %}text-danger{% endif %}">
+            <i class="bi bi-arrow-{% if var_gastos >= 0 %}up{% else %}down{% endif %}-short"></i>{{ var_gastos }}% vs mes anterior</small>
+        {% else %}<small class="text-muted">Año: ${{ gastos_anio|floatformat:"0g" }}</small>{% endif %}</div></div>
+    <div class="col-md-3"><div class="card card-stat">
+        <p class="text-muted mb-1">Utilidad neta</p>
+        <h2 class="{% if utilidad < 0 %}text-danger{% else %}text-success{% endif %}">${{ utilidad|floatformat:"0g" }}</h2>
+        <small class="text-muted">Margen {{ margen }}%{% if cortes_equilibrio %} · equilibrio: {{ cortes_equilibrio }} cortes{% endif %}</small></div></div>
+    <div class="col-md-3"><div class="card card-stat">
+        <p class="text-muted mb-1">Personal / hogar</p><h2>${{ gastos_per|floatformat:"0g" }}</h2>
+        <small class="text-muted">Utilidad − personal: ${{ utilidad_libre|floatformat:"0g" }}</small></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-12"><div class="card section-card"><div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap">
+            <h5>Ingresos, gastos y utilidad por mes — {{ anio }}</h5>
+            <span class="text-muted">Utilidad del año: <strong>${{ utilidad_anio|floatformat:"0g" }}</strong></span>
+        </div>
+        <canvas id="chFinanzas" height="90"></canvas>
+    </div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4"><div class="card section-card"><div class="card-body">
+        <h5>Gastos por categoría (mes)</h5>
+        {% if cat_stats %}<canvas id="chGastosCat" height="220"></canvas>
+        <table class="table table-sm mt-3 mb-0">
+            {% for c in cat_stats %}<tr><td>{{ c.nombre }}{% if c.ambito == 'PERSONAL' %} <span class="badge bg-info text-dark">personal</span>{% endif %}</td><td class="text-end">${{ c.t|floatformat:"0g" }}</td></tr>{% endfor %}
+        </table>{% else %}<p class="text-muted mt-3">Sin gastos registrados en el mes. <a href="{% url 'gasto_crear' %}">Registrar uno</a></p>{% endif %}
+    </div></div></div>
+    <div class="col-md-4"><div class="card section-card"><div class="card-body">
+        <h5>Gastos negocio vs personal ({{ anio }})</h5>
+        <canvas id="chAmbito" height="220"></canvas>
+    </div></div></div>
+    <div class="col-md-4"><div class="card section-card"><div class="card-body">
+        <h5>Ingresos por método de pago (mes)</h5>
+        {% if metodos %}<canvas id="chMetodos" height="220"></canvas>
+        <table class="table table-sm mt-3 mb-0">
+            {% for m in metodos %}<tr><td>{{ m.nombre }} <small class="text-muted">({{ m.n }})</small></td><td class="text-end">${{ m.t|floatformat:"0g" }}</td></tr>{% endfor %}
+        </table>{% else %}<p class="text-muted mt-3">Sin datos.</p>{% endif %}
+    </div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-12"><div class="card section-card"><div class="card-body">
+        <h5>Cortes y ganancias por día — {{ nombre_mes }}</h5>
+        <canvas id="chDia" height="90"></canvas>
+    </div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-12"><div class="card section-card"><div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap">
+            <h5>Cortes y ganancias por mes — {{ anio }}</h5>
+            <span class="text-muted">Acumulado: <strong>{{ cortes_anio }}</strong> cortes · <strong>${{ ingresos_anio|floatformat:"0g" }}</strong>
+                {% if mejor_mes %}· Mejor mes: <strong>{{ mejor_mes.0 }}</strong> (${{ mejor_mes.1|floatformat:"0g" }}){% endif %}</span>
+        </div>
+        <canvas id="chMes" height="90"></canvas>
+    </div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6"><div class="card section-card"><div class="card-body">
+        <h5>Cortes por día de la semana <small class="text-muted">({{ anio }})</small></h5>
+        <canvas id="chSemana" height="130"></canvas>
+    </div></div></div>
+    <div class="col-md-6"><div class="card section-card"><div class="card-body">
+        <h5>Horas con más demanda <small class="text-muted">({{ anio }})</small></h5>
+        <canvas id="chHora" height="130"></canvas>
+    </div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-5"><div class="card section-card"><div class="card-body">
+        <h5>Servicios del mes</h5>
+        {% if servicios %}<canvas id="chServicios" height="200"></canvas>{% else %}<p class="text-muted mt-3">Sin datos.</p>{% endif %}
+    </div></div></div>
+    <div class="col-md-7"><div class="card section-card"><div class="card-body">
+        <h5>Ganancias por barbero (mes)</h5>
+        {% if barberos_stats %}<canvas id="chBarberos" height="130"></canvas>
+        <table class="table table-sm mt-3 mb-0">
+            <thead><tr><th>Barbero</th><th class="text-end">Cortes</th><th class="text-end">Ganancias</th></tr></thead>
+            {% for b in barberos_stats %}<tr><td>{{ b.barbero__nombre }} {{ b.barbero__apellido }}</td><td class="text-end">{{ b.n }}</td><td class="text-end">${{ b.total|floatformat:"0g" }}</td></tr>{% endfor %}
+        </table>
+        {% else %}<p class="text-muted mt-3">Sin datos.</p>{% endif %}
+    </div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4"><div class="card section-card"><div class="card-body">
+        <h5>Clientes del mes</h5><hr>
+        <div class="d-flex justify-content-between mb-2"><span>Clientes atendidos</span><strong>{{ clientes_mes }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Recurrentes</span><strong>{{ recurrentes }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Primera atención</span><strong>{{ nuevos_clientes }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Tasa de retención</span><strong>{{ retencion }}%</strong></div>
+        <div class="d-flex justify-content-between"><span>Registrados este mes</span><strong>{{ nuevos_registrados }}</strong></div>
+    </div></div></div>
+    <div class="col-md-4"><div class="card section-card"><div class="card-body">
+        <h5>Asistencia y pérdidas</h5><hr>
+        <div class="d-flex justify-content-between mb-2"><span>Reservas del mes</span><strong>{{ n_total }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Tasa de asistencia</span><strong>{{ tasa_asistencia }}%</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Canceladas</span><strong>{{ n_cancel }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>No asistieron</span><strong>{{ n_noshow }}</strong></div>
+        <div class="d-flex justify-content-between"><span>Ingreso perdido</span><strong class="text-danger">${{ perdidas|floatformat:"0g" }}</strong></div>
+    </div></div></div>
+    <div class="col-md-4"><div class="card section-card"><div class="card-body">
+        <h5>Clientes más frecuentes (mes)</h5><hr>
+        {% for c in top_clientes %}<div class="d-flex justify-content-between mb-2"><span>{{ c.cliente__nombre }} {{ c.cliente__apellido }}</span><span>{{ c.n }} · ${{ c.total|floatformat:"0g" }}</span></div>
+        {% empty %}<p class="text-muted">Sin datos.</p>{% endfor %}
+    </div></div></div>
+</div>
+
+<div class="card section-card mb-4"><div class="card-body">
+    <h5>Clientes nuevos por mes <small class="text-muted">({{ anio }}, según fecha de registro)</small></h5>
+    <canvas id="chNuevos" height="70"></canvas>
+</div></div>
+
+{{ graficos|json_script:"datos-graficos" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const D = JSON.parse(document.getElementById('datos-graficos').textContent);
+const clp = v => '$' + Number(v).toLocaleString('es-CL');
+const GOLD = '#d4af37', DARK = '#111827', BLUE = '#0284c7';
+const PALETA = ['#111827', '#d4af37', '#0284c7', '#7c3aed', '#16a34a', '#d97706', '#dc2626', '#64748b',
+                '#0d9488', '#db2777', '#84cc16', '#f97316', '#4f46e5', '#a16207'];
+Chart.defaults.font.family = 'Arial, sans-serif';
+const intOpts = {beginAtZero: true, ticks: {precision: 0}};
+
+function combo(id, labels, cortes, ingresos) {
+  new Chart(document.getElementById(id), {
+    data: {labels, datasets: [
+      {type: 'bar', label: 'Cortes', data: cortes, backgroundColor: DARK, yAxisID: 'y', borderRadius: 4},
+      {type: 'line', label: 'Ganancias', data: ingresos, borderColor: GOLD, backgroundColor: GOLD,
+       yAxisID: 'y1', tension: .3},
+    ]},
+    options: {
+      interaction: {mode: 'index', intersect: false},
+      scales: {
+        y: {...intOpts, title: {display: true, text: 'Cortes'}},
+        y1: {position: 'right', beginAtZero: true, grid: {drawOnChartArea: false},
+             ticks: {callback: clp}, title: {display: true, text: 'Ganancias'}},
+      },
+      plugins: {tooltip: {callbacks: {label: c => c.dataset.label === 'Ganancias'
+        ? 'Ganancias: ' + clp(c.parsed.y) : 'Cortes: ' + c.parsed.y}}},
+    },
+  });
+}
+combo('chDia', D.dias, D.cortes_dia, D.ingresos_dia);
+combo('chMes', D.meses, D.cortes_mes, D.ingresos_mes);
+
+function barras(id, labels, data, label, color, opts = {}) {
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: {labels, datasets: [{label, data, backgroundColor: color, borderRadius: 4}]},
+    options: {plugins: {legend: {display: false}}, ...opts,
+              scales: {[opts.indexAxis === 'y' ? 'x' : 'y']: opts.money
+                ? {beginAtZero: true, ticks: {callback: clp}} : intOpts}},
+  });
+}
+// ---- Finanzas
+new Chart(document.getElementById('chFinanzas'), {
+  data: {labels: D.meses, datasets: [
+    {type: 'bar', label: 'Ingresos', data: D.ing_total_mes, backgroundColor: '#16a34a', borderRadius: 4},
+    {type: 'bar', label: 'Gastos negocio', data: D.gastos_neg_mes, backgroundColor: '#dc2626', borderRadius: 4},
+    {type: 'line', label: 'Utilidad', data: D.utilidad_mes, borderColor: GOLD, backgroundColor: GOLD, tension: .3},
+  ]},
+  options: {interaction: {mode: 'index', intersect: false},
+    scales: {y: {ticks: {callback: clp}}},
+    plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ': ' + clp(c.parsed.y)}}}},
+});
+new Chart(document.getElementById('chAmbito'), {
+  type: 'bar',
+  data: {labels: D.meses, datasets: [
+    {label: 'Negocio', data: D.gastos_neg_mes, backgroundColor: DARK},
+    {label: 'Personal / hogar', data: D.gastos_per_mes, backgroundColor: '#38bdf8'},
+  ]},
+  options: {scales: {x: {stacked: true}, y: {stacked: true, ticks: {callback: clp}}},
+    plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ': ' + clp(c.parsed.y)}}}},
+});
+const donaDinero = (id, labels, data) => {
+  const el = document.getElementById(id); if (!el) return;
+  new Chart(el, {type: 'doughnut', data: {labels, datasets: [{data, backgroundColor: PALETA}]},
+    options: {plugins: {legend: {position: 'bottom'},
+      tooltip: {callbacks: {label: c => c.label + ': ' + clp(c.parsed)}}}}});
+};
+donaDinero('chGastosCat', D.cat_labels, D.cat_totales);
+donaDinero('chMetodos', D.metodo_labels, D.metodo_totales);
+
+barras('chSemana', D.semana, D.cortes_semana, 'Cortes', GOLD);
+barras('chHora', D.horas, D.cortes_hora, 'Cortes', BLUE);
+barras('chNuevos', D.meses, D.nuevos_mes, 'Clientes nuevos', '#16a34a');
+
+if (document.getElementById('chServicios'))
+  new Chart(document.getElementById('chServicios'), {
+    type: 'doughnut',
+    data: {labels: D.servicios, datasets: [{data: D.servicios_n, backgroundColor: PALETA}]},
+    options: {plugins: {legend: {position: 'bottom'}}},
+  });
+if (document.getElementById('chBarberos'))
+  barras('chBarberos', D.barberos, D.barberos_total, 'Ganancias', DARK, {indexAxis: 'y', money: true});
+</script>
+{% endblock %}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boleta N° {{ numero }} | {{ negocio.nombre }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #e5e7eb; margin: 0; padding: 20px; font-family: "Courier New", monospace; color: #000; }
+  .acciones { max-width: 80mm; margin: 0 auto 15px; display: flex; gap: 8px; font-family: Arial, sans-serif; }
+  .acciones a, .acciones button { flex: 1; text-align: center; padding: 10px; border-radius: 8px; border: 0;
+    background: #111827; color: #fff; text-decoration: none; font-size: 14px; cursor: pointer; }
+  .acciones a.sec { background: #fff; color: #111827; border: 1px solid #9ca3af; }
+  .ticket { width: 80mm; margin: 0 auto; background: #fff; padding: 6mm 5mm; font-size: 12px; line-height: 1.4;
+    box-shadow: 0 4px 20px rgba(0,0,0,.15); }
+  .centro { text-align: center; }
+  .nombre { font-size: 18px; font-weight: bold; letter-spacing: 1px; }
+  hr { border: 0; border-top: 1px dashed #000; margin: 8px 0; }
+  .fila { display: flex; justify-content: space-between; gap: 8px; }
+  .fila span:last-child { text-align: right; white-space: nowrap; }
+  .total { font-size: 16px; font-weight: bold; }
+  .nota { font-size: 10px; margin-top: 8px; }
+  @page { size: 80mm auto; margin: 0; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .acciones { display: none; }
+    .ticket { box-shadow: none; width: 80mm; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="acciones">
+    <button onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+    <a class="sec" href="{% url 'reserva_lista' %}"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<div class="ticket">
+    <div class="centro">
+        <div class="nombre">{{ negocio.nombre|upper }}</div>
+        {% if negocio.giro %}<div>{{ negocio.giro }}</div>{% endif %}
+        {% if negocio.rut %}<div>RUT: {{ negocio.rut }}</div>{% endif %}
+        {% if negocio.direccion %}<div>{{ negocio.direccion }}</div>{% endif %}
+        {% if negocio.telefono %}<div>Tel: {{ negocio.telefono }}</div>{% endif %}
+    </div>
+    <hr>
+    <div class="centro"><strong>COMPROBANTE DE PAGO</strong><br>N° {{ numero }}</div>
+    <hr>
+    <div class="fila"><span>Fecha atención:</span><span>{{ r.fecha|date:"d-m-Y" }} {{ r.hora|time:"H:i" }}</span></div>
+    <div class="fila"><span>Emitido:</span><span>{{ ahora|date:"d-m-Y H:i" }}</span></div>
+    <div class="fila"><span>Cliente:</span><span>{{ r.cliente }}</span></div>
+    <div class="fila"><span>Atendido por:</span><span>{{ r.barbero }}</span></div>
+    <hr>
+    <div class="fila"><span>{{ r.servicio.nombre }}</span><span>${{ r.servicio.precio|floatformat:"0g" }}</span></div>
+    {% if ajuste %}
+    <div class="fila"><span>{% if ajuste < 0 %}Descuento{% else %}Propina / ajuste{% endif %}</span><span>{% if ajuste < 0 %}-{% else %}+{% endif %}${{ ajuste_abs|floatformat:"0g" }}</span></div>
+    {% endif %}
+    <hr>
+    <div class="fila total"><span>TOTAL</span><span>${{ r.monto_final|floatformat:"0g" }}</span></div>
+    <div class="fila"><span>Pago:</span><span>{{ r.get_metodo_pago_display|default:"No registrado" }}</span></div>
+    <hr>
+    <div class="centro">{{ negocio.mensaje }}</div>
+    <div class="centro nota">Comprobante interno. No reemplaza una boleta electrónica del SII.</div>
+</div>
+
+{% if auto %}<script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>{% endif %}
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% block title %}Fotos de {{ cliente }}{% endblock %}
+{% block content %}
+<div class="topbar">
+    <div><h2>Fotos de cortes</h2><p class="text-muted mb-0">{{ cliente }} · {{ fotos|length }} foto(s)</p></div>
+    <a href="{% url 'cliente_detalle' cliente.pk %}" class="btn btn-outline-dark"><i class="bi bi-arrow-left"></i> Volver a la ficha</a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-4"><div class="card section-card"><div class="card-body p-4">
+        <h5 class="mb-3"><i class="bi bi-cloud-upload"></i> Subir fotos</h5>
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+            <div class="mb-3">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                    <div class="form-check form-switch">{{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+                {% else %}
+                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                {% endif %}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button class="btn btn-dark w-100"><i class="bi bi-check-lg"></i> Guardar fotos</button>
+        </form>
+    </div></div></div>
+    <div class="col-lg-8">
+        {% if fotos %}
+        <div class="row g-3">
+        {% for f in fotos %}
+            <div class="col-6 col-md-4"><div class="card foto-card">
+                <img src="{% url 'foto_archivo' f.pk %}" alt="Corte {{ f.fecha|date:'d-m-Y' }}" loading="lazy"
+                     data-bs-toggle="modal" data-bs-target="#visor" data-src="{% url 'foto_archivo' f.pk %}"
+                     data-pie="{{ f.fecha|date:'d-m-Y' }}{% if f.descripcion %} · {{ f.descripcion }}{% endif %}">
+                <div class="p-2 small">
+                    <strong>{{ f.fecha|date:"d-m-Y" }}</strong>
+                    {% if f.barbero %}<span class="text-muted">· {{ f.barbero.nombre }}</span>{% endif %}
+                    {% if f.descripcion %}<div>{{ f.descripcion }}</div>{% endif %}
+                    {% if f.reserva %}<div class="text-muted">{{ f.reserva.servicio.nombre }}</div>{% endif %}
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                        {% if f.visible_cliente %}<span class="badge bg-success">Visible al cliente</span>{% else %}<span class="badge bg-secondary">Solo local</span>{% endif %}
+                        <a href="{% url 'foto_eliminar' f.pk %}" class="text-danger" title="Eliminar"><i class="bi bi-trash"></i></a>
+                    </div>
+                </div>
+            </div></div>
+        {% endfor %}
+        </div>
+        {% else %}
+        <div class="card section-card"><div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-camera" style="font-size:42px"></i><p class="mt-2 mb-0">Aún no hay fotos. Sube la primera con el formulario.</p></div></div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="visor" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+    <div class="modal-body p-2 text-center"><img id="visor-img" src="" class="img-fluid rounded" alt=""><p id="visor-pie" class="mt-2 mb-0 text-muted"></p></div>
+</div></div></div>
+<script>
+document.getElementById('visor').addEventListener('show.bs.modal', (e) => {
+  document.getElementById('visor-img').src = e.relatedTarget.dataset.src;
+  document.getElementById('visor-pie').textContent = e.relatedTarget.dataset.pie;
+});
+</script>
+{% endblock %}

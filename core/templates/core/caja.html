@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+{% block title %}Caja{% endblock %}
+{% block content %}
+<div class="topbar"><div><h2>Caja</h2><p class="text-muted mb-0">Ingresos por reservas atendidas</p></div></div>
+<form method="get" class="row g-2 mb-4 align-items-end">
+    <div class="col-auto"><label class="form-label">Desde</label><input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}" class="form-control"></div>
+    <div class="col-auto"><label class="form-label">Hasta</label><input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}" class="form-control"></div>
+    <div class="col-auto"><button class="btn btn-dark">Filtrar</button> <a href="{% url 'caja' %}" class="btn btn-outline-secondary">Hoy</a></div>
+</form>
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="card card-stat"><p class="text-muted mb-1">Total ingresos</p><h2>${{ total|floatformat:"0g" }}</h2></div></div>
+    <div class="col-md-3"><div class="card card-stat"><p class="text-muted mb-1">Gastos del negocio</p><h2 class="text-danger">${{ gastos_rango|floatformat:"0g" }}</h2></div></div>
+    <div class="col-md-3"><div class="card card-stat"><p class="text-muted mb-1">Saldo (ingresos − gastos)</p><h2 class="{% if saldo < 0 %}text-danger{% else %}text-success{% endif %}">${{ saldo|floatformat:"0g" }}</h2></div></div>
+    <div class="col-md-3"><div class="card card-stat"><p class="text-muted mb-1">Ticket promedio</p><h2>${% if cantidad %}{% widthratio total cantidad 1 as prom %}{{ prom|floatformat:"0g" }}{% else %}0{% endif %}</h2></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-md-8"><div class="card section-card"><div class="card-body">
+        <h5>Detalle</h5><hr>
+        <div class="table-responsive"><table class="table table-sm">
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Barbero</th><th>Servicio</th><th class="text-end">Monto</th><th></th></tr></thead>
+        {% for r in atendidas %}
+        <tr><td>{{ r.fecha|date:"d-m-Y" }}</td><td>{{ r.hora|time:"H:i" }}</td><td>{{ r.cliente }}</td><td>{{ r.barbero }}</td>
+            <td>{{ r.servicio.nombre }}</td><td class="text-end">${{ r.monto_final|floatformat:"0g" }}</td>
+            <td class="text-end"><a href="{% url 'reserva_boleta' r.pk %}" target="_blank" class="btn btn-sm btn-outline-success" title="Boleta"><i class="bi bi-printer"></i></a></td></tr>
+        {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Sin atenciones en este período.</td></tr>{% endfor %}
+        </table></div>
+    </div></div></div>
+    <div class="col-md-4"><div class="card section-card"><div class="card-body">
+        <h5>Por barbero</h5><hr>
+        {% for b in por_barbero %}
+        <div class="d-flex justify-content-between mb-2"><span>{{ b.barbero__nombre }} {{ b.barbero__apellido }} <small class="text-muted">({{ b.n }})</small></span><strong>${{ b.total|floatformat:"0g" }}</strong></div>
+        {% empty %}<p class="text-muted">Sin datos.</p>{% endfor %}
+        <h5 class="mt-4">Por método de pago</h5><hr>
+        {% for m in por_metodo %}
+        <div class="d-flex justify-content-between mb-2"><span>{{ m.metodo }} <small class="text-muted">({{ m.n }})</small></span><strong>${{ m.total|floatformat:"0g" }}</strong></div>
+        {% empty %}<p class="text-muted">Sin datos.</p>{% endfor %}
+    </div></div></div>
+</div>
+{% endblock %}

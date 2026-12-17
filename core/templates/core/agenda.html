@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% block title %}Agenda{% endblock %}
+{% block content %}
+<div class="topbar">
+    <div><h2>Agenda</h2><p class="text-muted mb-0">{{ fecha|date:"l d \d\e F Y"|capfirst }} · {{ total }} reserva(s)</p></div>
+    <a href="{% url 'reserva_crear' %}?fecha={{ fecha|date:'Y-m-d' }}" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Nueva reserva</a>
+</div>
+<form method="get" class="d-flex gap-2 mb-3 align-items-center flex-wrap">
+    <a href="?fecha={{ anterior|date:'Y-m-d' }}" class="btn btn-outline-dark"><i class="bi bi-chevron-left"></i></a>
+    <input type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}" class="form-control" style="max-width:200px" onchange="this.form.submit()">
+    <a href="?fecha={{ siguiente|date:'Y-m-d' }}" class="btn btn-outline-dark"><i class="bi bi-chevron-right"></i></a>
+    <a href="{% url 'agenda' %}" class="btn btn-outline-secondary">Hoy</a>
+</form>
+{% if not abierto %}<div class="alert alert-secondary">El local está cerrado este día.</div>{% endif %}
+{% if not barberos %}<div class="alert alert-warning">No hay barberos activos. <a href="{% url 'barbero_crear' %}">Crear barbero</a></div>{% endif %}
+<div class="card section-card"><div class="table-responsive">
+<table class="table table-bordered agenda mb-0">
+    <thead class="table-light"><tr><th class="hora">Hora</th>{% for b in barberos %}<th>{{ b.nombre }} {{ b.apellido }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for f in filas %}
+    <tr>
+        <td class="hora">{{ f.hora|time:"H:i" }}</td>
+        {% for c in f.celdas %}
+            {% if c.tipo == 'inicio' %}
+            <td class="inicio"><strong>{{ c.reserva.hora|time:"H:i" }}</strong> {{ c.reserva.cliente }}<br>
+                <small>{{ c.reserva.servicio.nombre }} · {{ c.reserva.servicio.duracion }} min</small>
+                <span class="badge bg-{{ c.reserva.color_estado }}">{{ c.reserva.get_estado_display }}</span>
+                <a href="{% url 'reserva_editar' c.reserva.pk %}" class="ms-1" title="Editar"><i class="bi bi-pencil"></i></a></td>
+            {% elif c.tipo == 'cont' %}<td class="cont"><i class="bi bi-arrow-return-right"></i> ocupado</td>
+            {% else %}<td class="libre">{% if abierto %}<a href="{% url 'reserva_crear' %}?barbero={{ c.barbero.pk }}&fecha={{ fecha|date:'Y-m-d' }}&hora={{ f.hora|time:'H:i' }}"><i class="bi bi-plus-circle"></i> libre</a>{% endif %}</td>
+            {% endif %}
+        {% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

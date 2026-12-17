@@ -1,0 +1,73 @@
+body { background-color: #f5f6fa; font-family: Arial, sans-serif; }
+.sidebar { width: 250px; min-height: 100vh; background: #111827; color: white;
+  position: fixed; left: 0; top: 0; padding: 25px 15px; display: flex; flex-direction: column; }
+.logo { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 35px; }
+.logo i { color: #d4af37; }
+.menu a { display: block; color: #d1d5db; text-decoration: none; padding: 13px 15px;
+  margin-bottom: 5px; border-radius: 8px; }
+.menu a:hover, .menu a.active { background: #1f2937; color: white; }
+.menu a.active { border-left: 3px solid #d4af37; }
+.menu i { width: 25px; }
+.sidebar-footer { margin-top: auto; font-size: 14px; color: #9ca3af; text-align: center; }
+.main { margin-left: 250px; padding: 30px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.topbar h2 { font-weight: bold; }
+.card-stat, .section-card { border: none; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+.card-stat { padding: 20px; }
+.stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex;
+  align-items: center; justify-content: center; font-size: 22px; }
+.icon-clientes { background: #e0f2fe; color: #0284c7; }
+.icon-barberos { background: #ede9fe; color: #7c3aed; }
+.icon-servicios { background: #dcfce7; color: #16a34a; }
+.icon-reservas { background: #fef3c7; color: #d97706; }
+.welcome { background: #111827; color: white; border-radius: 15px; padding: 25px; margin-bottom: 25px; }
+.welcome span { color: #d4af37; }
+.table > :not(caption) > * > * { padding: .75rem .75rem; vertical-align: middle; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #111827; }
+.login-card { width: 100%; max-width: 380px; border-radius: 15px; }
+@media (max-width: 768px) {
+  .sidebar { position: static; width: 100%; min-height: auto; }
+  .main { margin-left: 0; padding: 15px; }
+}
+
+/* ---- Disponibilidad (fechas y horas reservadas) ---- */
+.disp-dias { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+.dia { flex: 0 0 auto; min-width: 66px; border: 1px solid #d1d5db; background: #fff; border-radius: 10px;
+  padding: 6px 8px; text-align: center; line-height: 1.2; cursor: pointer; }
+.dia span { display: block; font-weight: 600; font-size: 13px; }
+.dia small { font-size: 11px; color: #6b7280; }
+.dia.libre { border-color: #16a34a; }
+.dia.pocos { border-color: #d97706; background: #fffbeb; }
+.dia.lleno { border-color: #dc2626; background: #fef2f2; }
+.dia.cerrado { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+.dia.sel { box-shadow: 0 0 0 3px #d4af37; }
+.disp-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.slot { border: 1px solid #16a34a; background: #f0fdf4; color: #166534; border-radius: 8px; padding: 6px 0; font-size: 14px; cursor: pointer; }
+.slot:hover:not(:disabled) { background: #dcfce7; }
+.slot.ocupado { border-color: #dc2626; background: #fef2f2; color: #991b1b; text-decoration: line-through; cursor: not-allowed; }
+.slot.pasado { border-color: #d1d5db; background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+.slot.sel { background: #111827; border-color: #111827; color: #d4af37; font-weight: bold; }
+.disp-leyenda { display: flex; flex-wrap: wrap; gap: 12px; color: #6b7280; }
+.slot-ej { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; border: 1px solid #16a34a; background: #f0fdf4; vertical-align: -1px; }
+.slot-ej.ocupado { border-color: #dc2626; background: #fef2f2; }
+.slot-ej.pasado { border-color: #d1d5db; background: #f3f4f6; }
+.slot-ej.sel { border-color: #111827; background: #111827; }
+
+/* ---- Agenda ---- */
+.agenda td, .agenda th { vertical-align: middle; font-size: 14px; min-width: 150px; }
+.agenda td.hora { min-width: 70px; font-weight: 600; color: #6b7280; width: 70px; }
+.agenda .libre a { color: #16a34a; text-decoration: none; opacity: .35; }
+.agenda .libre a:hover { opacity: 1; }
+.agenda .inicio { background: #eef2ff; border-left: 4px solid #111827; }
+.agenda .cont { background: #f5f7ff; color: #9ca3af; border-left: 4px solid #c7d2fe; }
+
+/* ---- Fotos ---- */
+.foto-mini { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.foto-card { border: none; border-radius: 14px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,.06); }
+.foto-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; cursor: zoom-in; display: block; }
+
+/* ---- Portal del cliente ---- */
+.portal-nav { background: #111827; }
+.portal-nav .navbar-brand i { color: #d4af37; }
+.portal-hero { background: #111827; color: #fff; border-radius: 15px; padding: 25px; }
+.portal-hero span { color: #d4af37; }

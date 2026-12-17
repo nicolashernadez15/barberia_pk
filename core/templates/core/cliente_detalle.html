@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ object }}{% endblock %}
+{% block content %}
+<div class="topbar">
+    <div><h2>{{ object }}</h2><p class="text-muted mb-0">Cliente desde {{ object.fecha_registro|date:"d-m-Y" }}</p></div>
+    <div>
+        <a href="{% url 'reserva_crear' %}?cliente={{ object.pk }}" class="btn btn-dark"><i class="bi bi-calendar-plus"></i> Nueva reserva</a>
+        <a href="{% url 'cliente_fotos' object.pk %}" class="btn btn-outline-dark"><i class="bi bi-camera"></i> Fotos</a>
+        <a href="{% url 'cliente_editar' object.pk %}" class="btn btn-outline-dark"><i class="bi bi-pencil"></i> Editar</a>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-md-4"><div class="card section-card"><div class="card-body">
+        <h5>Datos</h5><hr>
+        <p class="mb-1"><i class="bi bi-telephone"></i> {{ object.telefono }}</p>
+        <p class="mb-1"><i class="bi bi-envelope"></i> {{ object.email|default:"—" }}</p>
+        <p class="mb-1"><i class="bi bi-cake2"></i> {{ object.fecha_nacimiento|date:"d-m-Y"|default:"—" }}</p>
+        <p class="mt-3 mb-1 text-muted">Observaciones</p>
+        <p>{{ object.observaciones|default:"Sin observaciones" }}</p>
+        <hr><p class="mb-1">Cuenta en el portal: {% if object.usuario_id %}<span class="badge bg-success">Registrado</span>{% else %}<span class="badge bg-secondary">Sin cuenta</span>{% endif %}</p>
+        <p class="mb-0">Total gastado: <strong>${{ total_gastado|floatformat:"0g" }}</strong></p>
+    </div></div></div>
+    <div class="col-md-8">
+    <div class="card section-card mb-4"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-camera"></i> Fotos de cortes <small class="text-muted">({{ total_fotos }})</small></h5>
+            <a href="{% url 'cliente_fotos' object.pk %}" class="btn btn-sm btn-dark">Ver / subir fotos</a>
+        </div><hr>
+        {% if fotos %}<div class="row g-2">
+            {% for f in fotos %}<div class="col-4 col-md-2"><a href="{% url 'cliente_fotos' object.pk %}"><img src="{% url 'foto_archivo' f.pk %}" class="foto-mini" alt="Corte {{ f.fecha|date:'d-m-Y' }}"></a></div>{% endfor %}
+        </div>{% else %}<p class="text-muted mb-0">Aún no hay fotos de cortes de este cliente.</p>{% endif %}
+    </div></div>
+    <div class="card section-card"><div class="card-body">
+        <h5>Historial de reservas</h5><hr>
+        <div class="table-responsive"><table class="table table-sm">
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Barbero</th><th>Servicio</th><th>Estado</th></tr></thead>
+        {% for r in reservas %}
+        <tr><td>{{ r.fecha|date:"d-m-Y" }}</td><td>{{ r.hora|time:"H:i" }}</td><td>{{ r.barbero }}</td><td>{{ r.servicio.nombre }}</td>
+            <td><span class="badge bg-{{ r.color_estado }}">{{ r.get_estado_display }}</span></td></tr>
+        {% empty %}<tr><td colspan="5" class="text-muted text-center py-3">Sin reservas.</td></tr>{% endfor %}
+        </table></div>
+    </div></div>
+    </div>
+</div>
+{% endblock %}

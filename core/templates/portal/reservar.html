@@ -1,0 +1,21 @@
+{% extends 'portal/base.html' %}
+{% block title %}Reservar hora{% endblock %}
+{% block content %}
+<h3 class="mb-3">Reservar hora</h3>
+<div class="row g-4">
+    <div class="col-lg-5"><div class="card section-card"><div class="card-body p-4">
+        <form method="post" novalidate>{% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+            <div class="mb-3"><label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            {% endfor %}
+            <button class="btn btn-dark w-100"><i class="bi bi-check-lg"></i> Confirmar reserva</button>
+        </form>
+    </div></div></div>
+    <div class="col-lg-7"><div class="card section-card"><div class="card-body p-4">
+        <h5 class="mb-3">Elige fecha y hora</h5>
+        {% include 'core/_disponibilidad.html' %}
+    </div></div></div>
+</div>
+{% endblock %}

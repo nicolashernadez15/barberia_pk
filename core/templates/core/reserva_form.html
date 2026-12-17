@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="topbar"><h2>{{ titulo }}</h2></div>
+<div class="row g-4">
+    <div class="col-lg-5"><div class="card section-card"><div class="card-body p-4">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <div class="d-flex gap-2">
+                <button class="btn btn-dark"><i class="bi bi-check-lg"></i> Guardar</button>
+                <a href="{% url url_volver %}" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div></div></div>
+    <div class="col-lg-7"><div class="card section-card"><div class="card-body p-4">
+        <h5 class="mb-3">Disponibilidad del barbero</h5>
+        {% include 'core/_disponibilidad.html' with excluir=object.pk %}
+    </div></div></div>
+</div>
+{% endblock %}

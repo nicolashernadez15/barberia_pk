@@ -1,0 +1,37 @@
+{% extends 'portal/base.html' %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<div class="portal-hero mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div><h4 class="mb-1">¡Hola, {{ cliente.nombre }}! 💈</h4>
+    <p class="mb-0">{% if visitas %}Nos has visitado <span><strong>{{ visitas }}</strong> vez/veces</span>.{% else %}Reserva tu primera hora cuando quieras.{% endif %}</p></div>
+    <a href="{% url 'portal_reservar' %}" class="btn btn-warning btn-lg"><i class="bi bi-calendar-plus"></i> Reservar hora</a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7"><div class="card section-card mb-4"><div class="card-body">
+        <h5><i class="bi bi-calendar-check"></i> Mis próximas reservas</h5><hr>
+        {% for r in proximas %}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div><strong>{{ r.fecha|date:"l d \d\e F"|capfirst }} · {{ r.hora|time:"H:i" }}</strong><br>
+                <span class="text-muted">{{ r.servicio.nombre }} con {{ r.barbero }}</span>
+                <span class="badge bg-{{ r.color_estado }}">{{ r.get_estado_display }}</span></div>
+            <form method="post" action="{% url 'portal_cancelar' r.pk %}" onsubmit="return confirm('¿Cancelar esta reserva?')">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger">Cancelar</button></form>
+        </div>
+        {% empty %}<p class="text-muted mb-0">No tienes reservas próximas.</p>{% endfor %}
+    </div></div>
+    <div class="card section-card"><div class="card-body">
+        <h5><i class="bi bi-clock-history"></i> Historial</h5><hr>
+        <div class="table-responsive"><table class="table table-sm mb-0">
+        {% for r in historial %}<tr><td>{{ r.fecha|date:"d-m-Y" }}</td><td>{{ r.servicio.nombre }}</td><td>{{ r.barbero.nombre }}</td>
+            <td><span class="badge bg-{{ r.color_estado }}">{{ r.get_estado_display }}</span></td></tr>
+        {% empty %}<tr><td class="text-muted">Aún no tienes historial.</td></tr>{% endfor %}
+        </table></div>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card section-card"><div class="card-body">
+        <div class="d-flex justify-content-between"><h5><i class="bi bi-camera"></i> Mis últimos cortes</h5>
+            <a href="{% url 'portal_fotos' %}" class="small">Ver todos</a></div><hr>
+        {% if fotos %}<div class="row g-2">{% for f in fotos %}<div class="col-6"><a href="{% url 'portal_fotos' %}"><img src="{% url 'foto_archivo' f.pk %}" class="foto-mini" alt="Corte"></a></div>{% endfor %}</div>
+        {% else %}<p class="text-muted mb-0">Cuando tu barbero suba fotos de tus cortes, las verás aquí.</p>{% endif %}
+    </div></div></div>
+</div>
+{% endblock %}

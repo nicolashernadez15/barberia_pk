@@ -1,0 +1,42 @@
+{% extends 'core/base.html' %}
+{% block title %}Reportes{% endblock %}
+{% block content %}
+<div class="topbar"><div><h2>Reportes</h2><p class="text-muted mb-0">Resumen del período seleccionado</p></div></div>
+<form method="get" class="row g-2 mb-4 align-items-end">
+    <div class="col-auto"><label class="form-label">Desde</label><input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}" class="form-control"></div>
+    <div class="col-auto"><label class="form-label">Hasta</label><input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}" class="form-control"></div>
+    <div class="col-auto"><button class="btn btn-dark">Filtrar</button></div>
+</form>
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="card card-stat"><p class="text-muted mb-1">Reservas</p><h2>{{ total_reservas }}</h2></div></div>
+    <div class="col-md-3"><div class="card card-stat"><p class="text-muted mb-1">Atendidas</p><h2>{{ atendidas_n }}</h2></div></div>
+    <div class="col-md-3"><div class="card card-stat"><p class="text-muted mb-1">Ingresos</p><h2>${{ ingresos|floatformat:"0g" }}</h2></div></div>
+    <div class="col-md-3"><div class="card card-stat"><p class="text-muted mb-1">Cancelación / no asistió</p><h2>{{ tasa_cancelacion }}%</h2></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-md-6"><div class="card section-card"><div class="card-body">
+        <h5>Reservas por estado</h5><hr>
+        {% for e in por_estado %}<div class="d-flex justify-content-between mb-2"><span class="badge bg-{{ e.color }}">{{ e.estado }}</span><strong>{{ e.n }}</strong></div>
+        {% empty %}<p class="text-muted">Sin datos.</p>{% endfor %}
+    </div></div></div>
+    <div class="col-md-6"><div class="card section-card"><div class="card-body">
+        <h5>Servicios más pedidos</h5><hr>
+        {% for s in top_servicios %}
+        <div class="mb-3"><div class="d-flex justify-content-between"><span>{{ s.servicio__nombre }}</span><span>{{ s.n }} · ${{ s.total|floatformat:"0g" }}</span></div>
+            <div class="progress" style="height:8px"><div class="progress-bar bg-warning" style="width: {{ s.pct }}%"></div></div></div>
+        {% empty %}<p class="text-muted">Sin datos.</p>{% endfor %}
+    </div></div></div>
+    <div class="col-md-6"><div class="card section-card"><div class="card-body">
+        <h5>Ingresos por barbero</h5><hr>
+        {% for b in top_barberos %}
+        <div class="mb-3"><div class="d-flex justify-content-between"><span>{{ b.barbero__nombre }} {{ b.barbero__apellido }}</span><span>{{ b.n }} · ${{ b.total|floatformat:"0g" }}</span></div>
+            <div class="progress" style="height:8px"><div class="progress-bar bg-dark" style="width: {{ b.pct }}%"></div></div></div>
+        {% empty %}<p class="text-muted">Sin datos.</p>{% endfor %}
+    </div></div></div>
+    <div class="col-md-6"><div class="card section-card"><div class="card-body">
+        <h5>Clientes más frecuentes</h5><hr>
+        {% for c in top_clientes %}<div class="d-flex justify-content-between mb-2"><span>{{ c.cliente__nombre }} {{ c.cliente__apellido }}</span><span>{{ c.n }} visitas · ${{ c.total|floatformat:"0g" }}</span></div>
+        {% empty %}<p class="text-muted">Sin datos.</p>{% endfor %}
+    </div></div></div>
+</div>
+{% endblock %}

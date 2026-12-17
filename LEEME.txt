@@ -1,0 +1,33 @@
+BARBERÍA PK - Proyecto Django completo
+======================================
+
+Instalación / actualización:
+  1. pip install -r requirements.txt          (Django y Pillow, necesario para las fotos)
+  2. (Opcional) Copia tu db.sqlite3 antiguo dentro de esta carpeta, junto a manage.py.
+  3. python manage.py migrate
+  4. python manage.py createsuperuser         (solo si aún no tienes usuario del local)
+  5. python manage.py runserver  ->  http://127.0.0.1:8000/
+
+Dos tipos de acceso (misma pantalla de login):
+  * PERSONAL DEL LOCAL (admin y barberos): usuarios con "Es staff" marcado.
+    Se crean en http://127.0.0.1:8000/admin/ -> Usuarios. Entran al panel completo.
+  * CLIENTES: se registran solos en /registro/ (correo + contraseña) y entran a su portal:
+    reservar hora, ver/cancelar reservas, ver las fotos de sus cortes y editar sus datos.
+    Un cliente nunca puede entrar al panel del local.
+
+Fotos de cortes: Clientes -> (ver ficha) -> Fotos. Las suben los barberos y el cliente
+las ve en su portal si la casilla "Mostrar al cliente" está marcada.
+Las fotos se guardan en la carpeta media/ (inclúyela en tus respaldos).
+
+Reservas: al crear/editar una reserva (y en el portal) se ven las fechas y horas
+ya reservadas de cada barbero. La pantalla "Agenda" muestra el día completo por barbero.
+Horario de atención y límites: config/settings.py -> HORARIO_ATENCION, DIAS_ANTICIPACION,
+MAX_RESERVAS_ACTIVAS.
+
+Datos del local para las boletas: config/settings.py -> bloque NEGOCIO
+
+Datos de ejemplo (para ver gráficos y probar el portal):
+  python manage.py cargar_demo
+  python manage.py cargar_demo --limpiar     (borra solo los de ejemplo)
+
+Pruebas automáticas: python manage.py test

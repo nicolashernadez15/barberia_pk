@@ -1,0 +1,29 @@
+{% extends 'core/lista.html' %}
+{% block filtros %}
+<div class="col-md-2"><input type="date" name="fecha" value="{{ f_fecha }}" class="form-control"></div>
+<div class="col-md-2"><select name="estado" class="form-select">
+    <option value="">Todos los estados</option>
+    {% for v, l in estados %}<option value="{{ v }}" {% if v == f_estado %}selected{% endif %}>{{ l }}</option>{% endfor %}
+</select></div>
+<div class="col-md-2"><select name="barbero" class="form-select">
+    <option value="">Todos los barberos</option>
+    {% for b in barberos %}<option value="{{ b.pk }}" {% if b.pk|stringformat:"s" == f_barbero %}selected{% endif %}>{{ b }}</option>{% endfor %}
+</select></div>
+{% endblock %}
+{% block acciones_extra %}
+{% if f.obj.estado == 'ATENDIDA' %}
+<a href="{% url 'reserva_boleta' f.obj.pk %}" class="btn btn-sm btn-outline-success" title="Imprimir boleta" target="_blank"><i class="bi bi-printer"></i></a>
+{% elif f.obj.estado == 'PENDIENTE' or f.obj.estado == 'CONFIRMADA' %}
+<a href="{% url 'reserva_cobrar' f.obj.pk %}" class="btn btn-sm btn-success" title="Cobrar e imprimir boleta"><i class="bi bi-cash-coin"></i> Cobrar</a>
+{% endif %}
+<div class="dropdown d-inline">
+    <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" title="Cambiar estado"><i class="bi bi-arrow-repeat"></i></button>
+    <ul class="dropdown-menu">
+    {% for v, l in estados %}
+        <li><form method="post" action="{% url 'reserva_estado' f.obj.pk v %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="dropdown-item">{{ l }}</button></form></li>
+    {% endfor %}
+    </ul>
+</div>
+{% endblock %}

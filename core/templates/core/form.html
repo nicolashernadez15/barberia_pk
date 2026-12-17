@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="topbar"><div><h2>{{ titulo }}</h2>{% if subtitulo %}<p class="text-muted mb-0">{{ subtitulo }}</p>{% endif %}</div></div>
+<div class="card section-card" style="max-width: 760px;"><div class="card-body p-4">
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+    <div class="mb-3">
+        {% if field.field.widget.input_type == 'checkbox' %}
+            <div class="form-check form-switch">{{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+        {% else %}
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+        {% endif %}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="d-flex gap-2">
+        <button class="btn btn-dark"><i class="bi bi-check-lg"></i> Guardar</button>
+        <a href="{% url url_volver %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form></div></div>
+{% endblock %}
