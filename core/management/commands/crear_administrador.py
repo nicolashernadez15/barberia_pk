@@ -1,1 +1,38 @@
-import osecho from django.core.management.base import BaseCommand, CommandErrorecho from django.contrib.auth import get_user_modelecho.echo class Command(BaseCommand):echo     help = "Crea el administrador inicial de produccion."echo.echo     def handle(self, *args, **options):echo         username = os.environ.get("ADMIN_USERNAME")echo         email = os.environ.get("ADMIN_EMAIL")echo         password = os.environ.get("ADMIN_PASSWORD")echo.echo         if not all([username, email, password]):echo             raise CommandError("Faltan variables de entorno del administrador.")echo.echo         User = get_user_model()echo         user, created = User.objects.get_or_create(echo             username=username,echo             defaults={"email": email},echo         )echo.echo         user.email = emailecho         user.is_staff = Trueecho         user.is_superuser = Trueecho.echo         if created:echo             user.set_password(password)echo.echo         user.save()echo         self.stdout.write(self.style.SUCCESS("Administrador creado o actualizado correctamente."))
+
+import os
+
+from django.core.management.base import BaseCommand, CommandError
+from django.contrib.auth import get_user_model
+
+
+class Command(BaseCommand):
+    help = "Crea o actualiza el administrador inicial."
+
+    def handle(self, *args, **options):
+        username = os.environ.get("ADMIN_USERNAME")
+        email = os.environ.get("ADMIN_EMAIL")
+        password = os.environ.get("ADMIN_PASSWORD")
+
+        if not all([username, email, password]):
+            raise CommandError(
+                "Faltan variables de entorno del administrador."
+            )
+
+        User = get_user_model()
+
+        user, created = User.objects.get_or_create(
+            username=username,
+            defaults={"email": email},
+        )
+
+        user.email = email
+        user.is_staff = True
+        user.is_superuser = True
+        user.set_password(password)
+        user.save()
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                "Administrador creado o actualizado correctamente."
+            )
+        )
